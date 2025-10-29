@@ -1,0 +1,11 @@
+{
+  "log": "agntwall.log.jsonl",
+  "onrisk": "block",
+  "deny": [],
+  "tools": {
+    "readfle": {"kind": "path", "paths": ["~/work"], "rate": 30, "taints": true},
+    "geturl": {"kind": "url", "hosts": ["*.wikipedia.org", "api.github.com", "docs.python.org"], "rate": 10, "taints": true},
+    "shell": {"kind": "cmd", "cmds": ["ls", "cat", "grep", "head", "tail", "wc", "git"], "paths": ["~/work"], "rate": 10},
+    "sendmail": {"kind": "free", "egress": true, "rate": 3}
+  }
+}
