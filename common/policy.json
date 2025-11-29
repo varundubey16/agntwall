@@ -1,0 +1,5 @@
+{"log":"agntwall.log.jsonl","onrisk":"block","tools":{
+"readfle":{"kind":"path","paths":["~/work"],"rate":30,"taints":"local"},
+"geturl":{"kind":"url","hosts":["*.wikipedia.org"],"rate":10,"taints":"web","egress":true,"blockon":["local","shell","resources","prompts"]},
+"shell":{"kind":"cmd","cmds":["ls","cat","grep","head","wc"],"paths":["~/work"],"rate":10,"taints":"shell"},
+"sendmail":{"kind":"free","egress":true,"rate":3}}}
