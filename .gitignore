@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.log
+*.log.jsonl
+*.lock
+state*.json
+data/
+node_modules/
+package*.json
+audit.csv
+.venv/
