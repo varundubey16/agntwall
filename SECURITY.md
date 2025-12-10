@@ -1,0 +1,3 @@
+# Security
+Found a bypass? Report it privately thru the repo Security tab -> Report a vulnerability. Dont open a public issue for it.
+Send the policy, the calls or server messages, what got thrugh, failing test even better....

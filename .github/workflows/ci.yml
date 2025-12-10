@@ -1,0 +1,32 @@
+name: ci
+on: [push,pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        py: ['3.10','3.12','3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.py }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          #was 22, idk changed to 24 for mcp, not much diff
+      - run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: pip install langchain-core
+      #- run: npm i @modelcontextprotocol/server-filesystem@1.0.0
+      - run: npm i @modelcontextprotocol/server-filesystem@2.6.0
+      - run: python common/tstwall.py
+      - run: python common/tstextra.py
+        env:
+          NEEDBWRAP: '1'
+          NEEDLANGCHAIN: '1'
+      - run: python dependencyver/tstml.py
+      - run: python examples/demo.py
+      - run: python examples/realfs/demo.py node_modules
