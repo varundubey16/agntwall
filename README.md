@@ -1,21 +1,19 @@
 # agntwall
 
-Tool-call firewall for LLM agents. Single file. Stdlib only. Default deny.
-
-Sits between the agent and its tools. Validates every call before it runs. Scans every output before the model sees it. Logs everything to a tamper-evident chain.
+firewall for LLM agents. Single file. Stdlib only. Default deny. Sits between the agent and its tools. Validates every call before it runs. Scans every output before the model sees it. Logs everything to a tamper-evident chain.
 
 ## Threat model
 
-Agent attack paths this covers:
+Agent attack paths this covers-
 
-- **Confused deputy**: injected text makes the agent call tools with attacker-chosen args (path traversal, shell chaining, SSRF)
-- **Indirect prompt injection**: poisoned web page, file, email or tool result carries instructions
-- **Exfiltration**: agent reads untrusted content, then sends secrets out (lethal trifecta: private data + untrusted content + egress)
-- **Secret leakage**: keys and tokens flowing into model context or out through tool args
+- **Confused deputy**- injected text makes the agent call tools with attacker-chosen args (path traversal, shell chaining, SSRF)
+- **Indirect prompt injection**- poisoned web page, file, email or tool result carries instructions
+- **Exfiltration**- agent reads untrusted content, then sends secrets out (lethal trifecta: private data + untrusted content + egress)
+- **Secret leakage**- keys and tokens flowing into model context or out through tool args
 
-Maps to OWASP LLM Top 10: LLM01 prompt injection, LLM02 sensitive info disclosure, LLM06 excessive agency.
+Maps to OWASP LLM Top 10- LLM01 prompt injection, LLM02 sensitive info disclosure, LLM06 excessive agency.
 
-## How it works
+## How the sys works
 
 ```
 agent -> wrap(tool) -> vet(args) -> run tool -> scan(output) -> agent
@@ -25,7 +23,7 @@ agent -> wrap(tool) -> vet(args) -> run tool -> scan(output) -> agent
                          +------ hash-chained audit log ------+
 ```
 
-**Pre-call (`check`)**
+**Pre call (`check`)**
 - tool not in policy -> deny
 - rate limit per tool per 60s, only allowed calls count
 - `path`: `realpath` first (symlinks + `..` resolved), then `os.path.commonpath` against allowed roots. Not `startswith`, not `commonprefix`: `/work2` passes `/work` on a string compare. Sensitive paths denied even inside roots (`.env`, `.ssh`, `id_rsa`, `/etc/shadow`, `*.pem`)
@@ -33,7 +31,7 @@ agent -> wrap(tool) -> vet(args) -> run tool -> scan(output) -> agent
 - `cmd`: no shell (`shell=False`), metachar rejected (`; | & $ ( ) < > \` etc), exact-name command allowlist, exec-style flags blocked (`-exec`, `--upload-pack`, `-c`), path args checked against roots
 - `egress`: blocked if session tainted, blocked if secrets in args
 
-**Post-call (`post`)**
+**Post call (`post`)**
 - hidden chars stripped: zero-width, bidi controls, soft hyphen, U+FEFF, Unicode tag chars
 - NFKC fold before matching, fullwidth and ligature tricks collapse to ascii
 - injection patterns: override, roleswap, system prompt leak, secrecy, chat-template tokens, markdown image exfil, send-to-URL, tool-call coercion
@@ -41,7 +39,7 @@ agent -> wrap(tool) -> vet(args) -> run tool -> scan(output) -> agent
 - `onrisk: block` drops the output, `onrisk: tag` wraps it in `<untrusted>`
 - any `taints` tool output or flagged output taints the session
 
-**Audit log**
+**Audit logs**
 - JSONL, each line hash-chained to the previous
 - set `AGNTKEY` for HMAC instead of plain SHA-256
 - `verify` returns first tampered line
@@ -55,7 +53,7 @@ cd agntwall
 python3 tstwall.py
 ```
 
-Python 3.8+. No dependencies.
+Python 3.10+. No dependencies as of now...
 
 ## Use
 
@@ -70,9 +68,9 @@ readfle = w.wrap("readfle")(readfle)
 geturl = w.wrap("geturl")(geturl)
 ```
 
-Pass the wrapped functions to LangChain, a raw OpenAI/Anthropic tool loop, anything. Blocked calls return `[agntwall] blocked: <reason>` as a string so the agent sees it.
+Pass the wrapped functions to LangChain, or a raw OpenAI/Anthropic tool loop, or anything. Blocked calls return `[agntwall] blocked: <reason>` as string so agent sees it.
 
-Wrap your own tools:
+Wrap on your own tools-
 
 ```python
 @w.wrap("sendmail")
@@ -135,11 +133,10 @@ For agents not written in Python. Shared state across callers, one process = one
 
 `python3 tstwall.py`
 
-45 checks, real filesystem, real symlinks, real DNS, real subprocess. No mocks.
-
+43 checks, real filesystem/symlinks/DNS/subprocess.
 Covers: traversal, symlink escape, dotenv in root, sibling-prefix dir (`work2` vs `work`), SSRF (IMDS, localhost, v6, mapped v4, NAT64, 6to4, decimal IP, malformed URL), shell chaining / substitution / pipe / find -exec, rate limit, taint -> egress block, secret in egress args, injection detection incl. zero-width / FEFF / soft hyphen / fullwidth evasion, redaction, log tamper detection.
 
-Regression tests exist because these were real bugs in the first version: NAT64 URL was allowed, U+FEFF / soft hyphen / fullwidth text slipped past the injection regexes, a malformed URL raised instead of returning a verdict. Fixed and pinned.
+Regression tests - why? because these were real bugs in version 1.0 in Nov 2025, BUGS- NAT64 URL was allowed, U+FEFF / soft hyphen / fullwidth text slipped past the injection regexes, malformed URL raised instead of returning verdict. Currently Fixed and pinned.
 
 ## Limits
 
@@ -156,11 +153,11 @@ Regression tests exist because these were real bugs in the first version: NAT64 
 ## Roadmap
 
 - LLM judge second pass for borderline outputs
-- persistent per-session taint
-- pinned-IP fetch
+- persistent per session taint
+- pinned IP fetch
 - MCP proxy mode
 
-## Files
+## Filez
 
 ```
 agntwall.py   core + CLI + HTTP server + safe tool runners
