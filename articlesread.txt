@@ -1,0 +1,7 @@
+#https://bugs.launchpad.net/ossa/+bug/1815422 guideline example buggy (string prefix match), fix=commonpath on py3.5+
+#https://docs.python.org/3/library/os.path.html -commonprefix not secure for paths, use commonpath
+https://discuss.python.org/t/get-names-of-positional-arguments-in-wrapping-function/61308-Signature.bind gives names for positional args
+https://dev.to/dstarner/introspecting-python-parameter-values-via-argument-binding-1cok same idea, apply_defaults fills the rest
+#http://stackoverflow.com/questions/11305797/remove-zero-width-space-characters-from-a-javascript-string - js question but same char list (200B-200D, FEFF)
+https://alexwlchan.net/notes/2026/check-url-redirects/-handler whose redirect_request returns None, then opener = build_opener(handler)
+https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/a/554580- so answer mirror, other way (override http_error_30x), more code for same thing...xd....
