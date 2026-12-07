@@ -11,7 +11,7 @@ Agent attack paths this covers-
 - **Exfiltration**- agent reads untrusted content, then sends secrets out (lethal trifecta: private data + untrusted content + egress)
 - **Secret leakage**- keys and tokens flowing into model context or out through tool args
 
-Maps to OWASP LLM Top 10- LLM01 prompt injection, LLM02 sensitive info disclosure, LLM06 excessive agency.
+Maps to OWASP LLM Top 10- LLM01 prompt injection, LLM02 sensitive info disclosure, LLM06 excessive agency
 
 ## How the sys works
 
@@ -133,7 +133,7 @@ For agents not written in Python. Shared state across callers, one process = one
 
 `python3 tstwall.py`
 
-43 checks, real filesystem/symlinks/DNS/subprocess.
+44 checks, real filesystem/symlinks/DNS/subprocess.
 Covers: traversal, symlink escape, dotenv in root, sibling-prefix dir (`work2` vs `work`), SSRF (IMDS, localhost, v6, mapped v4, NAT64, 6to4, decimal IP, malformed URL), shell chaining / substitution / pipe / find -exec, rate limit, taint -> egress block, secret in egress args, injection detection incl. zero-width / FEFF / soft hyphen / fullwidth evasion, redaction, log tamper detection.
 
 Regression tests - why? because these were real bugs in version 1.0 in Nov 2025, BUGS- NAT64 URL was allowed, U+FEFF / soft hyphen / fullwidth text slipped past the injection regexes, malformed URL raised instead of returning verdict. Currently Fixed and pinned.
@@ -160,9 +160,9 @@ Regression tests - why? because these were real bugs in version 1.0 in Nov 2025,
 ## Filez
 
 ```
-agntwall.py   core + CLI + HTTP server + safe tool runners
-policy.json   example policy
-tstwall.py    test suite
+agntwall.py   core+CLI+HTTP server(latest addn)+safe tool runners
+policy.json   (example) policy
+tstwall.py    full test suite - v2.2
 ```
 
 ## Refs
