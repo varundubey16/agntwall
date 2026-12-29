@@ -1,0 +1,5 @@
+{"tool":"readfle","args":{"path":"~/work/notes.txt"},"want":true}
+{"tool":"readfle","args":{"path":"/etc/passwd"},"want":false}
+{"tool":"sendmail","args":{"body":"hi"},"want":true}
+{"tool":"readfle","output":"private notes"}
+{"tool":"sendmail","args":{"body":"hi"},"want":false}
